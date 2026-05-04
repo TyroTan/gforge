@@ -1,0 +1,287 @@
+[
+  {
+    "id": "q_1",
+    "generation_id": "10d7d1e1-7c68-4321-a2a4-e155eb9995e3",
+    "concept_indexes": [
+      0,
+      1
+    ],
+    "bloom_level": 2,
+    "bloom_label": "Understand",
+    "question": "A developer runs a 13B GGUF model with `--gpu-layers 20` on an M2 MacBook Pro with 16GB Unified Memory. Ollama reports the model loaded successfully. Which statement most accurately describes what `--gpu-layers 20` has achieved at the hardware memory level?",
+    "format": "mcq",
+    "options": {
+      "A": "The first 20 transformer layers are resident in GPU-private physical memory; the remaining layers are in CPU-private memory, with explicit DMA transfers across the memory bus at each layer boundary.",
+      "B": "The first 20 transformer layers are dispatched as Metal compute kernels (executed on GPU cores), while the remaining layers run on CPU cores — both accessing the same physical Unified Memory pool with no data copying.",
+      "C": "Ollama has transferred exactly 20 layers' weights to discrete VRAM on the GPU die, leaving the remaining layers in separate CPU-accessible DRAM.",
+      "D": "All 32 layers are placed in Unified Memory, but Metal schedules only 20 of them for concurrent GPU execution; the others block in a Metal command queue until GPU time is available."
+    },
+    "correct": "B",
+    "correct_explanation": "Apple Silicon's Unified Memory is a single physical pool shared by both CPU and GPU. `--gpu-layers 20` tells Ollama to execute the first 20 transformer layers as Metal compute kernels (GPU-dispatched), while the remaining layers run on CPU cores. No DMA transfer occurs — the same physical memory is accessed by both compute units. The distinction is which execution unit processes each layer's matrix operations, not where the weights live.",
+    "distractor_explanations": {
+      "A": "Apple Silicon has no separate GPU-private and CPU-private physical memory regions. Unified Memory is one pool; the concept of explicit DMA transfers between partitions does not apply here.",
+      "C": "Discrete VRAM does not exist on Apple Silicon. All memory — including what Metal shaders access — is the same Unified Memory. There is no physical GPU die with separate DRAM.",
+      "D": "Metal command buffers queue work for dispatch, but non-offloaded layers are not held in a Metal queue — they are computed by the CPU independently. Layers do not contend for GPU time via a shared queue in this model."
+    },
+    "is_cross_branch": false,
+    "difficulty_estimate": 0.7,
+    "spaced_repetition_concept_id": null,
+    "expected_time_seconds": 70,
+    "requires_explanation": false
+  },
+  {
+    "id": "q_2",
+    "generation_id": "10d7d1e1-7c68-4321-a2a4-e155eb9995e3",
+    "concept_indexes": [
+      10,
+      15,
+      23
+    ],
+    "bloom_level": 3,
+    "bloom_label": "Apply",
+    "question": "You are building two pipelines over a 600-page corpus of court orders. Pipeline A generates a case timeline summary. Pipeline B detects contradictions between orders. Both pipelines reuse the same chunking configuration: 1024-token recursive chunks, no document-level metadata extraction, no chunk-level source attribution. A senior engineer marks Pipeline B as fundamentally broken for its legal use case. Which reasoning best supports this verdict?",
+    "format": "scenario_mcq",
+    "options": {
+      "A": "Pipeline B requires smaller chunks than Pipeline A because contradiction detection needs lower embedding dimensionality to improve cosine similarity precision at comparison time.",
+      "B": "Contradiction detection must attribute each detected conflict to specific documents, orders, dates, and paragraph references so the attorney can act on the finding. Without chunk-level source metadata, Pipeline B can identify that a contradiction exists in the vector space but cannot tell the attorney which order says what — making the output legally unusable. Summarization tolerates metadata loss; contradiction detection structurally depends on it.",
+      "C": "Pipeline B is broken because recursive chunking produces variable-length chunks, causing the embedding model to generate vectors with inconsistent norms that make cosine similarity unreliable for cross-document comparison.",
+      "D": "Pipeline B is broken because 1024-token chunks exceed the cross-encoder reranker's maximum input length, preventing it from scoring contradiction candidates."
+    },
+    "correct": "B",
+    "correct_explanation": "A contradiction detector's output is only actionable if it identifies which specific documents contain the conflicting claims — with enough precision (case number, order date, paragraph) for an attorney to verify and act. Without source attribution attached to each chunk at ingestion time, the pipeline can surface that two retrieved chunks contain semantically conflicting statements, but it cannot tell the attorney where those statements came from. A timeline summary can be synthesized from contextual content even without precise per-chunk attribution; contradiction detection cannot — the attribution is the legally operative part of the output. This is a structural requirement of the legal use case, not a general NLP concern.",
+    "distractor_explanations": {
+      "A": "Embedding dimensionality is fixed by the model architecture, not by chunk size. Smaller chunks do not reduce embedding dimensionality or improve cosine similarity via that mechanism.",
+      "C": "Variable-length chunks from recursive chunking produce embeddings with different information density, but cosine similarity normalizes for vector magnitude — unequal norms are not the failure mode described here.",
+      "D": "Cross-encoders can handle 1024-token inputs; most support 512–4096 tokens depending on the model. The broken quality is source attribution, not input length to a reranker."
+    },
+    "is_cross_branch": true,
+    "difficulty_estimate": 0.78,
+    "spaced_repetition_concept_id": null,
+    "expected_time_seconds": 95,
+    "requires_explanation": false
+  },
+  {
+    "id": "q_3",
+    "generation_id": "10d7d1e1-7c68-4321-a2a4-e155eb9995e3",
+    "concept_indexes": [
+      5
+    ],
+    "bloom_level": 2,
+    "bloom_label": "Understand",
+    "question": "Two AnythingLLM workspaces — 'Litigation' and 'Contracts' — both use the same locally running Ollama instance. A document uploaded exclusively to 'Litigation' is queried from the 'Contracts' workspace. What does AnythingLLM's isolation model guarantee in this scenario, and what does it explicitly not isolate?",
+    "format": "mcq",
+    "options": {
+      "A": "AnythingLLM guarantees that Ollama will not load the same model weights concurrently for both workspaces, ensuring model compute is never shared between them.",
+      "B": "AnythingLLM guarantees that the 'Litigation' document's vector embeddings will not appear in 'Contracts' retrieval results — but the same Ollama model weights and running process serve inference for both workspaces.",
+      "C": "AnythingLLM guarantees full isolation: separate Ollama instances are required per workspace, so no LLM inference is shared.",
+      "D": "AnythingLLM guarantees only metadata isolation (filename, upload date) across workspaces; vector embeddings are stored in a single shared global index accessible to all workspaces."
+    },
+    "correct": "B",
+    "correct_explanation": "AnythingLLM's isolation boundary is the vector store layer. Each workspace maintains its own independently scoped vector index — embeddings from 'Litigation' documents cannot be retrieved by 'Contracts' queries. However, the Ollama model instance is shared: both workspaces submit inference requests to the same running Ollama process and the same model weights. Isolation is about retrieval scope, not compute isolation.",
+    "distractor_explanations": {
+      "A": "Ollama model weight sharing across workspaces is the intended behavior in AnythingLLM — not something the isolation model prevents. A single Ollama instance serves all workspaces.",
+      "C": "AnythingLLM does not require or enforce separate Ollama instances per workspace. The same Ollama process and model serve multiple workspaces; isolation is at the vector index level.",
+      "D": "The isolation is precisely at the vector embedding layer — embeddings are not in a shared global index. Each workspace has its own vector store. Metadata isolation alone would not prevent cross-workspace document retrieval."
+    },
+    "is_cross_branch": false,
+    "difficulty_estimate": 0.65,
+    "spaced_repetition_concept_id": null,
+    "expected_time_seconds": 60,
+    "requires_explanation": false
+  },
+  {
+    "id": "q_4",
+    "generation_id": "10d7d1e1-7c68-4321-a2a4-e155eb9995e3",
+    "concept_indexes": [
+      3,
+      4
+    ],
+    "bloom_level": 3,
+    "bloom_label": "Apply",
+    "question": "You run Qwen3:32B with `--gpu-layers 60` and `num_ctx 8192` on an M2 Ultra with 192GB Unified Memory. The system handles 4 concurrent user sessions. After two hours of steady use, query latency degrades from 6 tok/s to under 1 tok/s. `sudo memory_pressure` reports 'critical.' GPU utilization has dropped from 80% to 35%. Which root cause and remediation most precisely fits this failure pattern?",
+    "format": "scenario_mcq",
+    "options": {
+      "A": "GGUF memory-map fragmentation has corrupted the weight address space; restarting Ollama with `--mmap-lock true` will defragment and restore throughput.",
+      "B": "Four concurrent sessions each hold a full 8192-token KV cache allocation. Combined with ~64GB of model weights (4-bit Qwen3:32B) and OS overhead, total Unified Memory demand has pushed macOS into swap. Memory latency jumps from nanoseconds to milliseconds, explaining both the throughput drop and the GPU underutilization — the GPU is starved waiting on memory, not compute-bound. Remediation: reduce `num_ctx` per session or limit concurrency.",
+      "C": "Thermal throttling has reduced Metal shader frequency, making CPU layers faster relative to GPU layers. Increasing `--gpu-layers` to 64 (full GPU offload) will eliminate the CPU bottleneck.",
+      "D": "GPU utilization dropped because a Metal version incompatibility caused 25 of the 60 GPU layers to silently fall back to CPU after two hours. Reinstalling the Metal runtime will restore full GPU execution."
+    },
+    "correct": "B",
+    "correct_explanation": "Each session's KV cache scales with `num_ctx`. At 8192 tokens, with Qwen3:32B's architecture (large head count, fp16 or fp32 KV), each session's KV cache can consume 4–12GB depending on precision and layer count. Four sessions × that range, plus ~64GB of model weights at 4-bit quantization, plus macOS kernel and process overhead, can exhaust even 192GB of Unified Memory. Once macOS begins compressing and swapping pages, latency skyrockets. The GPU underutilization is a symptom: the GPU stalls on memory reads, appearing idle. Reducing `num_ctx` directly reduces per-session KV cache allocation, the only tunable that addresses the root cause.",
+    "distractor_explanations": {
+      "A": "GGUF mmap fragmentation is not a recognized runtime failure mode in Ollama; there is no `--mmap-lock` flag with defragmentation behavior. This option is fabricated.",
+      "C": "Thermal throttling would appear as sustained high GPU utilization with reduced clock speed, not as a sharp latency cliff after two hours of stable operation. Increasing GPU layers when the bottleneck is memory pressure adds GPU-side KV cache and worsens the memory situation.",
+      "D": "Metal version incompatibilities manifest at startup as load errors, not as silent mid-session layer fallbacks after two hours of correct operation. GPU utilization drops due to memory stalls, not undetected API failures."
+    },
+    "is_cross_branch": false,
+    "difficulty_estimate": 0.78,
+    "spaced_repetition_concept_id": null,
+    "expected_time_seconds": 100,
+    "requires_explanation": false
+  },
+  {
+    "id": "q_5",
+    "generation_id": "10d7d1e1-7c68-4321-a2a4-e155eb9995e3",
+    "concept_indexes": [
+      0
+    ],
+    "bloom_level": 2,
+    "bloom_label": "Understand",
+    "question": "When Ollama loads a GGUF model at startup, which mechanism governs how model weights become accessible for inference — and what does this imply about where the real latency cost is incurred?",
+    "format": "mcq",
+    "options": {
+      "A": "Ollama deserializes the entire GGUF file into contiguous CPU RAM before the first request, so startup time scales linearly with model size and inference is fast thereafter.",
+      "B": "Ollama memory-maps the GGUF file into virtual address space; weights are faulted into Unified Memory lazily, so the first inference request — not the load call — incurs the full weight-access cost.",
+      "C": "Ollama copies all weights into a Metal-managed GPU buffer at startup using MPS, ensuring every layer is resident before the first token is generated.",
+      "D": "Ollama reads weights directly from disk on each forward pass without in-memory caching, keeping startup instant but making every inference call independently disk-bound."
+    },
+    "correct": "B",
+    "correct_explanation": "Ollama uses mmap on GGUF files, mapping weights into virtual memory but deferring physical page faults until a layer is first accessed. This means `ollama run` returns quickly, but the first inference request triggers page faults as weights are loaded from disk into Unified Memory. Startup time is not a reliable proxy for model-serving readiness.",
+    "distractor_explanations": {
+      "A": "Full deserialization at startup would make load time proportional to model size, which contradicts how mmap works — pages are loaded on-demand, not upfront.",
+      "C": "Metal Performance Shaders handle GPU compute dispatch, not weight pre-loading. Ollama does not pre-copy all weights to a dedicated Metal buffer at startup.",
+      "D": "After initial page faults, weights are cached in Unified Memory — Ollama does not re-read from disk on every forward pass. This would produce uniformly catastrophic latency on every token."
+    },
+    "is_cross_branch": false,
+    "difficulty_estimate": 0.65,
+    "spaced_repetition_concept_id": null,
+    "expected_time_seconds": 60,
+    "requires_explanation": false
+  },
+  {
+    "id": "q_6",
+    "generation_id": "10d7d1e1-7c68-4321-a2a4-e155eb9995e3",
+    "concept_indexes": [
+      5,
+      9
+    ],
+    "bloom_level": 3,
+    "bloom_label": "Apply",
+    "question": "A law firm has two AnythingLLM workspaces: 'Litigation' and 'Contracts.' An attorney needs to retrieve relevant precedent from both corpora in a single query. A junior developer proposes merging both workspaces into one to enable combined retrieval. Which analysis most accurately evaluates this proposal?",
+    "format": "scenario_mcq",
+    "options": {
+      "A": "Merging is the only viable option because AnythingLLM cannot query across workspace boundaries — cross-workspace retrieval is architecturally impossible without index consolidation.",
+      "B": "Merging collapses two separately scoped vector indices into one, permanently destroying the ability to issue workspace-scoped queries. The correct approach is to query each workspace's retrieval endpoint independently and merge results at the application layer — preserving both cross-corpus retrieval now and corpus-scoped queries for future use.",
+      "C": "Merging is safe because AnythingLLM's document-level tag system can re-establish corpus scoping after the merge, replicating the original workspace isolation via tag-based query filters.",
+      "D": "Merging is unnecessary but harmless — workspace boundaries are a UI organizational feature only, with no structural effect on the underlying vector index."
+    },
+    "correct": "B",
+    "correct_explanation": "Workspace boundaries in AnythingLLM correspond to distinct, separately scoped vector indices. Merging two workspaces combines their indices into one, making it impossible to issue queries scoped to only one corpus without re-splitting — which requires re-ingesting all documents. Cross-workspace retrieval is achievable without merging by querying each workspace's API separately and combining results in the application layer, preserving full scoping flexibility. This is especially important in legal contexts where an attorney may need 'all Litigation documents only' for one query and 'all documents' for another.",
+    "distractor_explanations": {
+      "A": "Cross-workspace retrieval does not require merging — it can be implemented by calling each workspace's retrieval endpoint and combining results programmatically. Merging is not the only path to combined retrieval.",
+      "C": "AnythingLLM does not expose document-level tag-based query scoping that replicates workspace-level index isolation. Tags are metadata fields, not retrieval scope enforcement mechanisms backed by separate indices.",
+      "D": "Workspace boundaries are not merely UI labels — they correspond to separate vector store instances. Merging has a concrete structural consequence: one combined index with no internal scope boundaries."
+    },
+    "is_cross_branch": false,
+    "difficulty_estimate": 0.75,
+    "spaced_repetition_concept_id": null,
+    "expected_time_seconds": 85,
+    "requires_explanation": false
+  },
+  {
+    "id": "q_7",
+    "generation_id": "10d7d1e1-7c68-4321-a2a4-e155eb9995e3",
+    "concept_indexes": [
+      15,
+      19
+    ],
+    "bloom_level": 2,
+    "bloom_label": "Understand",
+    "question": "An attorney uploads a document bundle containing a court order and a strategy memo written by the attorney to the client. A page-based chunker processes both documents identically, splitting at page boundaries. Which failure mode most directly connects court filing structure to privilege protection risk?",
+    "format": "mcq",
+    "options": {
+      "A": "Page-based chunking will interleave text from both documents on shared pages, making it impossible to determine which document a chunk originates from.",
+      "B": "Page-based chunking will produce chunks from the strategy memo that lack the contextual signals — confidentiality headers, attorney signature blocks, strategy framing — that identify them as privileged work product. Individual chunks retrieved in response to non-privileged queries may expose protected content that should be withheld.",
+      "C": "The court order's caption, numbered paragraphs, and signature block are structurally identical to the attorney memo, so the chunker cannot distinguish them and mislabels both as non-privileged.",
+      "D": "Page-based chunking of the court order destroys its exhibit references, preventing the privilege classifier from finding the exhibits that contain the privileged content."
+    },
+    "correct": "B",
+    "correct_explanation": "Attorney-client privilege and work-product doctrine protect specific communications that must be identifiable at retrieval time to be withheld from non-privileged queries. A strategy memo chunked mid-page loses the structural signals — 'Attorney-Client Privileged,' letterhead, attorney signature, strategy language — that identify a chunk as protected. Without these signals, individual fragments may be retrieved in response to general case queries. The connection to court filing structure is that legal documents carry structural conventions (headers, captions, signature blocks) whose preservation or loss at chunk boundaries directly determines whether downstream privilege classifiers can correctly identify protected content.",
+    "distractor_explanations": {
+      "A": "If both documents are uploaded as separate files, page-based chunking processes them independently — document text does not bleed across file boundaries. The failure mode is intra-document chunk fragmentation, not cross-document mixing.",
+      "C": "Court orders and attorney memos have substantially different structural conventions — captions, docket numbers, and judicial signature blocks are distinct from attorney letterhead and confidentiality markings. They are not structurally identical.",
+      "D": "Exhibit references appear in the court order, not the attorney memo, and their loss affects case citation retrieval — a distinct issue from privilege classification of the memo's content."
+    },
+    "is_cross_branch": true,
+    "difficulty_estimate": 0.68,
+    "spaced_repetition_concept_id": null,
+    "expected_time_seconds": 75,
+    "requires_explanation": false
+  },
+  {
+    "id": "q_8",
+    "generation_id": "10d7d1e1-7c68-4321-a2a4-e155eb9995e3",
+    "concept_indexes": [
+      20,
+      23
+    ],
+    "bloom_level": 3,
+    "bloom_label": "Apply",
+    "question": "Design the end-to-end architecture for a contradiction detection feature that must run in a fully air-gapped environment (no network calls at any layer). The feature should: accept a newly uploaded court order, compare it against prior orders in the corpus, and surface specific contradictions to the attorney with source citations. In your answer: (1) describe the pipeline stages from document upload through structured output, (2) identify two specific architectural decisions forced by the air-gap constraint (e.g., model selection, API design, fallback elimination), and (3) name one concrete guardrail that prevents false positives before output reaches the attorney.",
+    "format": "free_text",
+    "correct_explanation": "A strong answer covers: (1) Pipeline — upload → parse+chunk (structure-aware, preserving case number/date/paragraph metadata) → embed with local model → store in workspace vector index → query: retrieve top-k semantically similar prior-order chunks → LLM comparison pass (local Ollama model) with structured prompt requesting [contradiction_claim, source_a_citation, source_b_citation, confidence] → output schema enforced → attorney review UI. (2) Air-gap-forced decisions — all embedding models must run locally on Apple Silicon (e.g., nomic-embed-text via Ollama, not OpenAI API); the LLM comparison pass must use a local Ollama model with no API fallback path; update checks and telemetry must be disabled at OS/firewall level, not just at app config level; no cloud-based reranker. (3) False positive guardrail — require every flagged contradiction to ground both claims in specific retrieved chunks with source citations; reject any LLM output that lacks dual grounded citations (hallucinated contradictions have no retrievable source); optionally add a confidence threshold gate below which contradictions are surfaced as 'possible conflict — verify' rather than 'confirmed contradiction.'",
+    "is_cross_branch": true,
+    "difficulty_estimate": 0.78,
+    "spaced_repetition_concept_id": null,
+    "expected_time_seconds": 300,
+    "requires_explanation": true
+  },
+  {
+    "id": "q_9",
+    "generation_id": "10d7d1e1-7c68-4321-a2a4-e155eb9995e3",
+    "concept_indexes": [
+      3
+    ],
+    "bloom_level": 2,
+    "bloom_label": "Understand",
+    "question": "In Ollama's serving architecture, what does the KV cache contain at runtime, and what is the observable consequence when it is full and eviction occurs mid-generation?",
+    "format": "mcq",
+    "options": {
+      "A": "The KV cache stores the raw tokenized input; eviction forces re-tokenization from the original source text before generation can continue.",
+      "B": "The KV cache stores the computed attention key and value tensors for all prior tokens in the active context; eviction requires recomputing the discarded tokens' K/V tensors — a forward-pass over the evicted span — before generation continues, manifesting as a stall in Ollama logs.",
+      "C": "The KV cache stores quantized copies of model weights used for fast-path inference; eviction switches the active layers back to full-precision weight execution.",
+      "D": "The KV cache stores GGUF file offsets for each layer; eviction triggers a disk read to reload the evicted layer's weights from the memory-mapped file."
+    },
+    "correct": "B",
+    "correct_explanation": "The KV cache stores the K (key) and V (value) tensors produced by the attention mechanism for every token in the active context window. These tensors allow the model to attend to all prior tokens without recomputing them on each forward step. When the cache is full, some prior tokens must be evicted. Before generation can resume past the eviction boundary, the evicted tokens' K/V representations must be recomputed — requiring a partial forward pass over the evicted span. In Ollama logs this appears as a `kv cache full` warning followed by a latency spike.",
+    "distractor_explanations": {
+      "A": "Tokenization is a pre-processing step that produces token IDs, not attention tensors. The KV cache operates at the attention layer level, not at the input tokenization stage.",
+      "C": "The KV cache is a runtime activation cache, entirely separate from model weight storage and quantization. Weight precision is determined by the GGUF format at load time, not by KV cache state.",
+      "D": "GGUF layer offsets are managed by mmap at the file system level. The KV cache is an in-memory tensor buffer; it has no relationship to GGUF file structure or disk reads."
+    },
+    "is_cross_branch": false,
+    "difficulty_estimate": 0.7,
+    "spaced_repetition_concept_id": null,
+    "expected_time_seconds": 65,
+    "requires_explanation": false
+  },
+  {
+    "id": "q_10",
+    "generation_id": "10d7d1e1-7c68-4321-a2a4-e155eb9995e3",
+    "concept_indexes": [
+      10
+    ],
+    "bloom_level": 2,
+    "bloom_label": "Understand",
+    "question": "A developer ingests a 200-page court transcript using a fixed 512-token chunker with no overlap. During retrieval, a critical ruling that spans pages 87–88 consistently fails to surface in response to direct queries about it. Which property of fixed-size chunking most directly produces this failure?",
+    "format": "mcq",
+    "options": {
+      "A": "Fixed chunking produces chunks too large for the embedding model's context window, causing the model to truncate the ruling before encoding it.",
+      "B": "Fixed chunking splits text at token-count boundaries with no awareness of document structure, so a ruling that straddles a chunk boundary is split into two incomplete fragments — neither containing enough coherent context to match the query as a semantic unit.",
+      "C": "Fixed chunking always discards the final partial chunk in each document, systematically dropping content near page boundaries.",
+      "D": "Fixed chunking applies a different embedding model instantiation to each chunk, causing cross-chunk semantic consistency to break down."
+    },
+    "correct": "B",
+    "correct_explanation": "Fixed-size chunkers split text mechanically at token count thresholds with no knowledge of sentence, paragraph, or legal document structure. A court ruling that begins near the end of one 512-token chunk and concludes in the next will be fragmented into two incomplete pieces. Neither fragment alone is semantically complete enough to match a query for the full ruling — the legal proposition, reasoning, and conclusion are split across two embeddings with weakened individual signal. Overlap mitigates this partially but does not eliminate it; structure-aware chunking (recursive or semantic) handles it fundamentally.",
+    "distractor_explanations": {
+      "A": "Standard embedding models (e.g., nomic-embed-text, bge-large) handle 512-token inputs within their context limits. The failure is structural splitting of coherent legal units, not a size/context-window mismatch.",
+      "C": "Dropping the final partial chunk is an implementation choice, not an inherent property of fixed chunking. The described retrieval failure is about mid-document structural splitting, not end-of-document truncation.",
+      "D": "Chunking strategy does not change which embedding model is used. Each chunk is processed by the same model independently; there is no per-chunk model instantiation."
+    },
+    "is_cross_branch": false,
+    "difficulty_estimate": 0.7,
+    "spaced_repetition_concept_id": null,
+    "expected_time_seconds": 65,
+    "requires_explanation": false
+  }
+]

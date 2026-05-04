@@ -1,0 +1,293 @@
+[
+  {
+    "id": "q_1",
+    "generation_id": "a476f108-54fe-4543-b331-6e400ec02c8a",
+    "concept_indexes": [
+      20
+    ],
+    "bloom_level": 2,
+    "bloom_label": "Understand",
+    "question": "A developer deploys a legal AI stack using local Ollama inference and a local AnythingLLM instance and declares it 'air-gapped.' A post-deployment network audit captures outbound HTTPS traffic. Which source was most likely overlooked — and what does this reveal about the difference between 'offline inference' and 'air-gapped'?",
+    "format": "mcq",
+    "options": {
+      "A": "The local AnythingLLM instance is periodically syncing its SQLite database to a remote backup endpoint configured during installation",
+      "B": "Ollama's background model update checker, AnythingLLM's telemetry or analytics endpoint, or an embedding API fallback that silently activates when the local embedding model is slow — revealing that 'offline inference' means only the inference call is local while other system layers may still phone home",
+      "C": "The GGUF model file is streaming weight shards from a CDN because 64GB Unified Memory is insufficient to hold the full model in memory simultaneously",
+      "D": "macOS Gatekeeper is performing a notarization check on the Ollama binary each time it is invoked, sending a hash to Apple's servers"
+    },
+    "correct": "B",
+    "correct_explanation": "'Offline inference' means the model inference call does not hit an external API. 'Air-gapped' means no network egress at any layer of the stack. The gap between these two definitions is filled by telemetry, update checks, fallback API configurations, and license verification calls embedded in many otherwise-local tools. True air-gap requires auditing every outbound network path — not just the inference endpoint — and explicitly disabling or blocking each one.",
+    "distractor_explanations": {
+      "A": "AnythingLLM uses local SQLite by default; remote database sync is not a default behavior and would require explicit user configuration.",
+      "C": "GGUF models are complete, self-contained files fully downloaded during `ollama pull`. Ollama does not stream weight shards at inference time.",
+      "D": "macOS Gatekeeper notarization checks are a one-time event at first launch, not a recurring per-invocation network call during inference."
+    },
+    "is_cross_branch": false,
+    "difficulty_estimate": 0.68,
+    "spaced_repetition_concept_id": null,
+    "expected_time_seconds": 90,
+    "requires_explanation": false
+  },
+  {
+    "id": "q_2",
+    "generation_id": "a476f108-54fe-4543-b331-6e400ec02c8a",
+    "concept_indexes": [
+      3
+    ],
+    "bloom_level": 4,
+    "bloom_label": "Analyze",
+    "question": "You are operating a 30B parameter model locally on Apple Silicon for a legal Q\u0026A system processing 200-page depositions. During a review session, the first two queries return in ~4 seconds. By the fifth query, latency spikes to 18 seconds. The system then becomes unresponsive for roughly 30 seconds before returning to baseline. Unified Memory utilization is elevated but not exhausted. Which diagnosis best explains this spike-and-recover pattern?",
+    "format": "scenario_mcq",
+    "options": {
+      "A": "The --gpu-layers value is too low, causing the model to fall back to CPU for matrix multiply on each token generation pass",
+      "B": "The KV cache has reached capacity and is evicting earlier context entries, forcing expensive recomputation of attention for evicted tokens on subsequent queries",
+      "C": "The embedding model is saturating its VRAM allocation and swapping cached embeddings to disk, creating the I/O bottleneck",
+      "D": "Metal GPU utilization has hit 100%, triggering thermal throttling that reduces clock speed progressively until the chip cools"
+    },
+    "correct": "B",
+    "correct_explanation": "The spike-and-recover signature — normal early queries, then progressive degradation, then a clean recovery window — is the hallmark of KV cache thrashing. As the cache fills across a long deposition context, the runtime evicts older entries. Subsequent queries that reference evicted tokens must recompute attention from scratch, which is the latency spike. The ~30-second recovery is the cache draining and the next request starting cold. CPU fallback from low --gpu-layers (A) causes uniformly elevated latency from the first query, not a progressive spike. Embedding VRAM saturation (C) is a separate inference path and its footprint is negligible relative to a 30B model's KV cache. Thermal throttling (D) is gradual and temperature-correlated, not a discrete spike followed by a clean reset.",
+    "distractor_explanations": {
+      "A": "CPU fallback due to insufficient --gpu-layers produces consistently high latency from the very first query. It does not explain normal early responses followed by a spike, nor the clean 30-second recovery window.",
+      "C": "Embedding inference runs in a separate pass and its VRAM requirement is orders of magnitude smaller than the KV cache for a 30B model. This failure mode would not produce the observed spike-and-recover cycle.",
+      "D": "Thermal throttling is gradual, sustained, and correlated with chip temperature over time — not a discrete spike that clears after 30 seconds. It also does not explain normal behavior on the first few queries."
+    },
+    "is_cross_branch": false,
+    "difficulty_estimate": 0.75,
+    "spaced_repetition_concept_id": null,
+    "expected_time_seconds": 120,
+    "requires_explanation": false
+  },
+  {
+    "id": "q_3",
+    "generation_id": "a476f108-54fe-4543-b331-6e400ec02c8a",
+    "concept_indexes": [
+      15
+    ],
+    "bloom_level": 2,
+    "bloom_label": "Understand",
+    "question": "A court order's caption block contains the case number, court, filing date, party names, and document type. Why does this block present a specific design decision for a RAG chunking pipeline, and what are the two failure modes of handling it incorrectly?",
+    "format": "mcq",
+    "options": {
+      "A": "The caption block must always be prepended to every content chunk so the LLM has case context when answering queries; omitting it causes the model to hallucinate case names in responses",
+      "B": "The caption block should be extracted as structured metadata rather than embedded as content: treating it as content dilutes chunk semantics with boilerplate noise, while discarding it entirely loses the filtering metadata needed for scoped retrieval such as 'all New Mexico orders only'",
+      "C": "Caption blocks must be excluded from all chunks and stored in a separate database because they always cause false-positive matches when querying for party names",
+      "D": "Caption blocks are irrelevant to chunking strategy because they are located on a separate page in all court orders and any page-boundary chunker will isolate them automatically"
+    },
+    "correct": "B",
+    "correct_explanation": "The caption block is structurally distinct from substantive legal content. If embedded as text content it adds case-name boilerplate noise to every chunk from that document, degrading cosine similarity for substantive queries. If discarded entirely the pipeline loses case number, jurisdiction, date, and party metadata that enables scoped retrieval filters. The correct approach is extraction as structured metadata fields, keeping it out of content embeddings while preserving its filtering value.",
+    "distractor_explanations": {
+      "A": "Prepending caption content to every chunk conflates the retrieval layer with the inference layer and bloats all chunk embeddings with boilerplate. The LLM receives case context through retrieved chunk content and prompt structure, not through embedding metadata into every chunk.",
+      "C": "False-positive risk from party name matching is a retrieval tuning concern. Exclusion from content embedding — not from the pipeline entirely — is the correct approach. As metadata, party names become precise filters rather than noisy semantic signals.",
+      "D": "Caption blocks are often on the first page alongside opening paragraphs, not reliably separated by a page boundary. Even where they are page-isolated, page-boundary chunking embeds them as content rather than extracting them as metadata."
+    },
+    "is_cross_branch": false,
+    "difficulty_estimate": 0.67,
+    "spaced_repetition_concept_id": null,
+    "expected_time_seconds": 90,
+    "requires_explanation": false
+  },
+  {
+    "id": "q_4",
+    "generation_id": "a476f108-54fe-4543-b331-6e400ec02c8a",
+    "concept_indexes": [
+      19
+    ],
+    "bloom_level": 2,
+    "bloom_label": "Understand",
+    "question": "An attorney wants to use an AI system to analyze privileged client communications. Which of the following actions would most likely constitute a waiver of attorney-client privilege, and why?",
+    "format": "mcq",
+    "options": {
+      "A": "Using a locally-installed, air-gapped LLM to summarize a privileged memo, with the output saved to an encrypted file accessible only to the attorney",
+      "B": "Uploading the privileged communication to a cloud-based AI inference service, even if the service contractually promises not to retain or train on the data",
+      "C": "Sharing the privileged document with a paralegal at the same firm who is working on the same matter",
+      "D": "Discussing the privileged communication's contents with a consulting expert retained specifically for the case under a confidentiality agreement"
+    },
+    "correct": "B",
+    "correct_explanation": "Attorney-client privilege requires the communication to remain confidential. Uploading privileged content to a cloud inference service means the data physically leaves the attorney's control and traverses third-party infrastructure. A contractual promise of non-retention does not eliminate the breach — disclosure to a third party's systems is what triggers waiver analysis, regardless of the vendor's intent. This is why air-gap is a legal architecture requirement, not just a security preference.",
+    "distractor_explanations": {
+      "A": "Processing privileged content locally on attorney-controlled hardware does not break confidentiality. The data stays within the attorney's exclusive control — this is precisely what an air-gapped system is designed to enable.",
+      "C": "Sharing with firm personnel working on the same matter is within the scope of the privilege. The privilege extends to the legal team involved in the representation and does not require the lead attorney to be the sole reader.",
+      "D": "Communications to retained experts under confidentiality agreements are generally protected from waiver under the common interest doctrine or work-product extensions, provided the expert is retained for litigation purposes."
+    },
+    "is_cross_branch": false,
+    "difficulty_estimate": 0.65,
+    "spaced_repetition_concept_id": null,
+    "expected_time_seconds": 75,
+    "requires_explanation": false
+  },
+  {
+    "id": "q_5",
+    "generation_id": "a476f108-54fe-4543-b331-6e400ec02c8a",
+    "concept_indexes": [
+      23
+    ],
+    "bloom_level": 2,
+    "bloom_label": "Understand",
+    "question": "In a legal contradiction detection pipeline, what is the critical distinction between a genuine contradiction and a superseded order — and why must this distinction be handled at the pipeline design level rather than deferred entirely to the attorney?",
+    "format": "mcq",
+    "options": {
+      "A": "Superseded orders are filed in a different court jurisdiction, so a jurisdiction metadata filter applied before the LLM comparison pass is sufficient to exclude them",
+      "B": "A genuine contradiction is two contemporaneous documents asserting incompatible facts; a superseded order is an earlier ruling replaced by a later one. Without temporal ordering and supersession language detection in the pipeline, every superseded order surfaces as a false-positive contradiction — generating noise at scale that erodes attorney trust in the tool",
+      "C": "The distinction is irrelevant at the pipeline layer because an LLM comparison pass can reliably determine from language patterns alone whether a discrepancy is a contradiction or a temporal update",
+      "D": "Superseded orders always contain the phrase 'this order is hereby superseded' in their caption block, making a simple keyword filter at the ingestion stage sufficient"
+    },
+    "correct": "B",
+    "correct_explanation": "A pipeline that detects semantic discrepancies between document pairs will flag any order that was later modified or replaced as a contradiction — because the earlier and later orders genuinely say different things. Across hundreds of pages of filings, this generates a flood of false positives. The pipeline must use document date metadata and supersession language detection to classify temporal updates before surfacing anything to the attorney. Deferring this entirely doesn't scale and defeats the purpose of automation.",
+    "distractor_explanations": {
+      "A": "Superseded orders are frequently filed in the same court within the same case as the superseding order. Jurisdiction filtering does not distinguish them.",
+      "C": "LLMs cannot reliably determine temporal ordering from language alone without access to document dates and filing sequence. This is a structured metadata problem, not a language model reasoning problem.",
+      "D": "Supersession language is not standardized across jurisdictions or document types. Many orders are superseded implicitly by a conflicting later order, with no explicit supersession statement. Keyword filtering would produce systematic false negatives."
+    },
+    "is_cross_branch": false,
+    "difficulty_estimate": 0.68,
+    "spaced_repetition_concept_id": null,
+    "expected_time_seconds": 90,
+    "requires_explanation": false
+  },
+  {
+    "id": "q_6",
+    "generation_id": "a476f108-54fe-4543-b331-6e400ec02c8a",
+    "concept_indexes": [
+      3
+    ],
+    "bloom_level": 2,
+    "bloom_label": "Understand",
+    "question": "During a long conversation with a locally-served LLM, responses start becoming contextually incomplete after about 20 exchanges and latency also increases. The Ollama log shows repeated entries: `slot 0 : KV cache full, shifting context`. Which failure mode does this confirm, and what distinguishes it from a hard context window overflow?",
+    "format": "mcq",
+    "options": {
+      "A": "This confirms context window overflow — the model has exceeded its num_ctx token limit and is silently truncating user input at the beginning of each new prompt",
+      "B": "This confirms KV cache eviction — the cache storing attention keys and values for prior tokens is full, so Ollama evicts the oldest tokens to make room; unlike a hard overflow, inference continues but the model loses access to earlier conversation context",
+      "C": "This confirms embedding index saturation — the vector store has exceeded its in-memory index size and is falling back to disk lookups, causing both response truncation and latency increase",
+      "D": "This confirms thermal throttling — the Metal GPU is reducing compute frequency under sustained load, causing the model to process fewer tokens per inference step and return shorter completions"
+    },
+    "correct": "B",
+    "correct_explanation": "The 'KV cache full, shifting context' log message is the specific Ollama indicator of KV cache eviction. The KV cache holds computed attention key-value pairs for prior tokens, enabling the model to attend to them without recomputation. When it fills, oldest entries are evicted. This differs from a hard context overflow, which rejects or truncates input — eviction allows inference to continue but the model loses recall of early conversation history.",
+    "distractor_explanations": {
+      "A": "A hard context window overflow produces a different log pattern — typically an error or explicit truncation message — not a 'shifting context' entry. The shifting behavior is specifically KV eviction, not an input truncation event.",
+      "C": "Embedding index saturation is a retrieval-layer issue affecting RAG pipelines. The KV cache and vector store index are separate subsystems; a conversational inference session without RAG is unaffected by vector store state.",
+      "D": "Thermal throttling degrades all computation uniformly and produces no context-specific log messages about cache state. It would not generate the 'shifting context' pattern."
+    },
+    "is_cross_branch": false,
+    "difficulty_estimate": 0.68,
+    "spaced_repetition_concept_id": null,
+    "expected_time_seconds": 90,
+    "requires_explanation": false
+  },
+  {
+    "id": "q_7",
+    "generation_id": "a476f108-54fe-4543-b331-6e400ec02c8a",
+    "concept_indexes": [
+      3,
+      4
+    ],
+    "bloom_level": 3,
+    "bloom_label": "Apply",
+    "question": "You are serving Qwen3:32B (32GB GGUF) on a 64GB Unified Memory Mac with --gpu-layers 60. After a week of use you observe: single-turn queries complete in 2–3 seconds, but queries in conversations with 50+ exchanges take 15–20 seconds and responses omit details mentioned early in the conversation. Activity Monitor shows 56–60GB memory pressure. Which failure mode best explains this pattern, and what is the highest-leverage diagnostic step?",
+    "format": "scenario_mcq",
+    "options": {
+      "A": "Thermal throttling — sustained inference has driven the chip into a reduced-frequency thermal state. Check `sudo powermetrics --samplers smc` for thermal readings and let the machine cool before retesting",
+      "B": "KV cache pressure interacting with Unified Memory contention — the KV cache for 50+ exchange conversations grows large enough to compete with model weights and OS overhead for the same physical memory pool, triggering eviction that forces token recomputation. Diagnostic: check Ollama logs for 'KV cache full' or 'shifting context' entries and correlate their timestamps with latency spikes",
+      "C": "Context window overflow — the conversation has exceeded the configured num_ctx token limit and Ollama is silently truncating the beginning of the conversation. Diagnostic: count total tokens in the conversation and compare against the num_ctx value",
+      "D": "Embedding index saturation — the AnythingLLM vector store has grown large enough to cause disk spill during retrieval. Diagnostic: check the vector store directory size for temporary overflow files"
+    },
+    "correct": "B",
+    "correct_explanation": "The pattern — fast single-turn, slow long-conversation, omission of early context, high memory pressure — is the signature of KV cache plus Unified Memory contention. On Apple Silicon, model weights (32GB), KV cache (grows with conversation length), and OS overhead all compete for the same 64GB pool. At 50+ exchanges the KV cache approaches the available headroom, forcing eviction of early-conversation tokens. Evicted tokens must be recomputed if referenced, producing both the latency spike and the early-context loss. The Ollama log is the fastest diagnostic: 'KV cache full, shifting context' entries confirm the failure mode.",
+    "distractor_explanations": {
+      "A": "Thermal throttling degrades all queries uniformly — it does not produce a pattern where short queries are fast and long-conversation queries are slow. The 56–60GB memory pressure is a more specific and proximate signal.",
+      "C": "Context window overflow produces threshold behavior — it fails at exactly N tokens — and typically manifests as truncated input errors, not progressive degradation correlated with exchange count. Memory pressure also points to resource contention, not a configuration limit.",
+      "D": "Embedding index saturation affects RAG retrieval queries, not general LLM inference. A conversational session without active RAG retrieval is unaffected by vector store size."
+    },
+    "is_cross_branch": false,
+    "difficulty_estimate": 0.73,
+    "spaced_repetition_concept_id": null,
+    "expected_time_seconds": 120,
+    "requires_explanation": false
+  },
+  {
+    "id": "q_8",
+    "generation_id": "a476f108-54fe-4543-b331-6e400ec02c8a",
+    "concept_indexes": [
+      0
+    ],
+    "bloom_level": 2,
+    "bloom_label": "Understand",
+    "question": "When you run `ollama run qwen3:32b` after a successful pull, which statement most accurately describes what Ollama does during the model loading phase?",
+    "format": "mcq",
+    "options": {
+      "A": "Ollama downloads the model weights from the Ollama registry on every invocation before serving begins",
+      "B": "Ollama memory-maps the GGUF file into the process address space, allowing the OS to page weight data on demand rather than loading the entire model upfront",
+      "C": "Ollama deserializes the full GGUF file into a PyTorch tensor graph and compiles it to a Metal shader before the first token can be generated",
+      "D": "Ollama copies the GGUF weights into a dedicated GPU memory partition that persists in Metal-managed VRAM across restarts"
+    },
+    "correct": "B",
+    "correct_explanation": "Ollama uses memory-mapping (mmap) to load GGUF models. The file is mapped into virtual address space so the OS pages in weight tensors on demand. Startup is fast because not all weights must reside in RAM simultaneously — pages are faulted in as inference needs them.",
+    "distractor_explanations": {
+      "A": "Model weights are downloaded during `ollama pull`, not on every `ollama run`. If the model is already pulled, no network download occurs at startup.",
+      "C": "GGUF is a flat binary format read by llama.cpp; there is no PyTorch deserialization step or ahead-of-time Metal shader compilation for transformer weights.",
+      "D": "Apple Silicon uses Unified Memory — there is no dedicated, persistent GPU VRAM partition separate from the general RAM pool. Weights are not copied into a GPU-exclusive region."
+    },
+    "is_cross_branch": false,
+    "difficulty_estimate": 0.65,
+    "spaced_repetition_concept_id": null,
+    "expected_time_seconds": 75,
+    "requires_explanation": false
+  },
+  {
+    "id": "q_9",
+    "generation_id": "a476f108-54fe-4543-b331-6e400ec02c8a",
+    "concept_indexes": [
+      1
+    ],
+    "bloom_level": 2,
+    "bloom_label": "Understand",
+    "question": "On Apple Silicon, what does the `--gpu-layers N` parameter in Ollama actually control, and why does the concept of discrete GPU VRAM not apply cleanly in this context?",
+    "format": "mcq",
+    "options": {
+      "A": "It reserves N gigabytes of Unified Memory exclusively for GPU use, preventing the CPU from accessing that region during inference",
+      "B": "It specifies that the first N transformer layers are dispatched to the Metal GPU for computation; remaining layers execute on CPU cores — but both share the same physical Unified Memory pool, so there is no hard VRAM boundary",
+      "C": "It sets the maximum number of concurrent inference requests the Metal GPU will process, with overflow requests handled by CPU threads",
+      "D": "It controls the number of attention heads computed on GPU, with the remaining heads computed on CPU to distribute the workload"
+    },
+    "correct": "B",
+    "correct_explanation": "On Apple Silicon, --gpu-layers offloads transformer layer computation to Metal. However, because CPU and GPU share the same physical Unified Memory pool, there is no discrete VRAM boundary — the 'GPU memory' is a logical allocation within the shared pool. This replaces the VRAM vs RAM mental model with 'Unified Memory under pressure from multiple consumers.'",
+    "distractor_explanations": {
+      "A": "Unified Memory has no hard CPU/GPU partitions. --gpu-layers controls computation routing, not memory region assignment.",
+      "C": "Concurrency is controlled by separate parameters such as num_parallel. --gpu-layers governs which compute units process which layers, not request throughput.",
+      "D": "Attention heads are an architectural property of the model, not a runtime tuning parameter. Layer offloading operates at the transformer block level."
+    },
+    "is_cross_branch": false,
+    "difficulty_estimate": 0.67,
+    "spaced_repetition_concept_id": null,
+    "expected_time_seconds": 75,
+    "requires_explanation": false
+  },
+  {
+    "id": "q_10",
+    "generation_id": "a476f108-54fe-4543-b331-6e400ec02c8a",
+    "concept_indexes": [
+      5
+    ],
+    "bloom_level": 2,
+    "bloom_label": "Understand",
+    "question": "In AnythingLLM's data isolation model, which statement correctly describes what is isolated per-workspace versus what is shared across workspaces?",
+    "format": "mcq",
+    "options": {
+      "A": "Both document embeddings and model weights are isolated per workspace; AnythingLLM spawns a separate Ollama process for each workspace to enforce complete isolation",
+      "B": "Document embeddings are isolated per workspace in separate vector store namespaces; the Ollama inference endpoint and model weights are shared across all workspaces",
+      "C": "Model weights are isolated per workspace but document embeddings are stored in a single shared index, enabling cross-workspace semantic search by default",
+      "D": "All state is fully isolated per workspace including embedding model weights, with the only shared resource being the network socket Ollama listens on"
+    },
+    "correct": "B",
+    "correct_explanation": "AnythingLLM's isolation boundary is at the vector store layer. Each workspace maintains its own namespace of embedded documents — a query in Workspace A cannot retrieve documents from Workspace B. The LLM inference served via Ollama is a single shared instance. This is data isolation, not compute isolation.",
+    "distractor_explanations": {
+      "A": "Running a separate Ollama process per workspace would multiply GPU memory requirements by workspace count, making it infeasible on a local Apple Silicon machine. AnythingLLM uses a single shared Ollama instance.",
+      "C": "The actual design inverts this: embeddings are per-workspace and inference is shared. A shared embedding index would break the isolation model and enable unintended cross-workspace retrieval.",
+      "D": "Embedding model weights are part of the shared Ollama or local embedding runtime and are not duplicated per workspace. Workspace isolation applies to stored document embeddings, not the embedding model itself."
+    },
+    "is_cross_branch": false,
+    "difficulty_estimate": 0.65,
+    "spaced_repetition_concept_id": null,
+    "expected_time_seconds": 75,
+    "requires_explanation": false
+  }
+]

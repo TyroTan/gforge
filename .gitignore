@@ -1,0 +1,26 @@
+# Build artifacts
+/axon
+/axon-mcp
+*.out
+web/dist/
+shell/frontend/dist/
+products/*/*/frontend/dist/
+
+# Frontend
+ui/node_modules/
+ui/.vite/
+shell/frontend/node_modules/
+products/*/*/frontend/node_modules/
+
+# Operational telemetry and runtime queue state — not learner data, no value in VCS.
+# _pipeline_queue.jsonl: crash-recoverable from its own contents; committing it
+# creates noisy diffs and `git pull` on DO would overwrite a live running queue.
+metrics.jsonl
+_pipeline_queue.jsonl
+ply_sessions/.hits.jsonl
+
+# Environment
+.env
+.env.*
+ply_sessions/.hook_debug.log
+__pycache__/

@@ -1,0 +1,480 @@
+{
+  "track": "track_8",
+  "major_branches": [
+    "Local LLM Serving on Apple Silicon",
+    "AnythingLLM Platform",
+    "RAG Pipeline Construction",
+    "Legal Document Ingestion",
+    "Privilege \u0026 Compliance Architecture",
+    "Legal Reasoning Prompt Engineering",
+    "Client Handoff \u0026 Documentation"
+  ],
+  "generated_at": "2026-05-01",
+  "note": "Cloned from track_7 on 2026-05-01. bloom_current is ancestor-cascaded floor.",
+  "concepts": [
+    {
+      "index": 0,
+      "name": "Ollama model loading and serving fundamentals",
+      "branch": "Local LLM Serving on Apple Silicon",
+      "description": "How Ollama loads GGUF models, memory-maps weights, and serves inference. The Modelfile format, model pull vs run, and what happens at startup. Required before any tuning.",
+      "bloom_current": 1,
+      "bloom_target": 3,
+      "is_bottleneck": true,
+      "prerequisite_indexes": [],
+      "unlocks_indexes": [1, 2],
+      "spaced_repetition": {
+        "next_review": null,
+        "interval_days": 1,
+        "consecutive_correct": 0
+      }
+    },
+    {
+      "index": 1,
+      "name": "--gpu-layers allocation and Metal GPU utilization",
+      "branch": "Local LLM Serving on Apple Silicon",
+      "description": "How --gpu-layers offloads transformer layers to Metal. How to find the threshold where CPU fallback starts. Symptoms of partial offload vs full offload on Apple Silicon. The VRAM-equivalent in Unified Memory.",
+      "bloom_current": 1,
+      "bloom_target": 4,
+      "is_bottleneck": true,
+      "prerequisite_indexes": [0],
+      "unlocks_indexes": [3, 4],
+      "spaced_repetition": {
+        "next_review": null,
+        "interval_days": 1,
+        "consecutive_correct": 0
+      }
+    },
+    {
+      "index": 2,
+      "name": "num_ctx and context window mechanics",
+      "branch": "Local LLM Serving on Apple Silicon",
+      "description": "What num_ctx controls (token buffer size, not model capability). The relationship between num_ctx and KV cache allocation. How context window overflow produces truncated responses. Tuning num_ctx under a memory budget.",
+      "bloom_current": 1,
+      "bloom_target": 4,
+      "is_bottleneck": false,
+      "prerequisite_indexes": [0],
+      "unlocks_indexes": [3],
+      "spaced_repetition": {
+        "next_review": null,
+        "interval_days": 1,
+        "consecutive_correct": 0
+      }
+    },
+    {
+      "index": 3,
+      "name": "KV cache behavior, eviction, and thrashing diagnosis",
+      "branch": "Local LLM Serving on Apple Silicon",
+      "description": "How the KV cache stores attention keys and values for prior tokens. What eviction looks like in Ollama logs. How to distinguish KV cache thrashing from context overflow vs embedding index size as the bottleneck. Latency signature of each failure mode.",
+      "bloom_current": 1,
+      "bloom_target": 5,
+      "is_bottleneck": true,
+      "prerequisite_indexes": [1, 2],
+      "unlocks_indexes": [4, 14],
+      "spaced_repetition": {
+        "next_review": null,
+        "interval_days": 1,
+        "consecutive_correct": 0
+      }
+    },
+    {
+      "index": 4,
+      "name": "Unified Memory pressure management for 30B-70B models",
+      "branch": "Local LLM Serving on Apple Silicon",
+      "description": "Why 64GB Unified Memory is not equivalent to 64GB GPU VRAM. How model weights + KV cache + OS overhead compete for the same pool. Layer allocation strategy for Qwen3:32B. Diagnosing memory pressure vs thermal throttling.",
+      "bloom_current": 1,
+      "bloom_target": 5,
+      "is_bottleneck": false,
+      "prerequisite_indexes": [1, 3],
+      "unlocks_indexes": [],
+      "spaced_repetition": {
+        "next_review": null,
+        "interval_days": 1,
+        "consecutive_correct": 0
+      }
+    },
+    {
+      "index": 5,
+      "name": "AnythingLLM workspace architecture and data isolation model",
+      "branch": "AnythingLLM Platform",
+      "description": "How AnythingLLM isolates workspaces at the data layer. What the isolation boundary is (vector embeddings are per-workspace; model weights are shared via the same Ollama instance). What can and cannot bleed across workspaces. How to verify isolation.",
+      "bloom_current": 1,
+      "bloom_target": 4,
+      "is_bottleneck": true,
+      "prerequisite_indexes": [],
+      "unlocks_indexes": [6, 7, 8, 9],
+      "spaced_repetition": {
+        "next_review": null,
+        "interval_days": 1,
+        "consecutive_correct": 0
+      }
+    },
+    {
+      "index": 6,
+      "name": "Vector store configuration and trade-offs for local environments",
+      "branch": "AnythingLLM Platform",
+      "description": "AnythingLLM's native vector store vs ChromaDB vs Qdrant local vs Weaviate embedded. Performance, persistence, and memory trade-offs on Apple Silicon. The custom-vector-store config option and what it controls.",
+      "bloom_current": 1,
+      "bloom_target": 4,
+      "is_bottleneck": false,
+      "prerequisite_indexes": [5],
+      "unlocks_indexes": [8, 9],
+      "spaced_repetition": {
+        "next_review": null,
+        "interval_days": 1,
+        "consecutive_correct": 0
+      }
+    },
+    {
+      "index": 7,
+      "name": "Workspace permission model and password protection",
+      "branch": "AnythingLLM Platform",
+      "description": "Multi-user workspace access control. Password protecting individual workspaces. Admin vs workspace-scoped roles. What the permission boundary guarantees and where it does not extend.",
+      "bloom_current": 1,
+      "bloom_target": 3,
+      "is_bottleneck": false,
+      "prerequisite_indexes": [5],
+      "unlocks_indexes": [9],
+      "spaced_repetition": {
+        "next_review": null,
+        "interval_days": 1,
+        "consecutive_correct": 0
+      }
+    },
+    {
+      "index": 8,
+      "name": "Document ingestion pipeline configuration in AnythingLLM",
+      "branch": "AnythingLLM Platform",
+      "description": "How AnythingLLM ingests documents: upload → parse → chunk → embed → store. Configuring chunk size, overlap, and embedding model per workspace. Debugging a broken ingestion pipeline. What gets stored in the vector store vs the document store.",
+      "bloom_current": 1,
+      "bloom_target": 4,
+      "is_bottleneck": false,
+      "prerequisite_indexes": [5, 6],
+      "unlocks_indexes": [],
+      "spaced_repetition": {
+        "next_review": null,
+        "interval_days": 1,
+        "consecutive_correct": 0
+      }
+    },
+    {
+      "index": 9,
+      "name": "Cross-workspace retrieval authorization and scoping",
+      "branch": "AnythingLLM Platform",
+      "description": "Architecting a query that retrieves across workspace boundaries while keeping the isolation model intact. Authorization patterns, scope constraints, and how to surface cross-workspace results in a structured response. The failure mode where cross-retrieval breaks isolation guarantees.",
+      "bloom_current": 1,
+      "bloom_target": 5,
+      "is_bottleneck": false,
+      "prerequisite_indexes": [5, 6, 7],
+      "unlocks_indexes": [],
+      "spaced_repetition": {
+        "next_review": null,
+        "interval_days": 1,
+        "consecutive_correct": 0
+      }
+    },
+    {
+      "index": 10,
+      "name": "Chunking strategies and failure modes on legal documents",
+      "branch": "RAG Pipeline Construction",
+      "description": "Fixed-size vs recursive vs semantic vs late chunking. Why naive 512-token fixed chunking fails on court orders and multi-page transcripts. Overlap strategies, chunk size selection, and metadata preservation. What a contradiction-finder requires from its chunks that a summarizer does not.",
+      "bloom_current": 1,
+      "bloom_target": 5,
+      "is_bottleneck": true,
+      "prerequisite_indexes": [],
+      "unlocks_indexes": [11, 14, 23],
+      "spaced_repetition": {
+        "next_review": null,
+        "interval_days": 1,
+        "consecutive_correct": 0
+      }
+    },
+    {
+      "index": 11,
+      "name": "Embedding model selection for air-gapped legal text",
+      "branch": "RAG Pipeline Construction",
+      "description": "Which embedding models run fully locally on Apple Silicon. Trade-offs between model size and embedding quality for dense legal citations. Why general-purpose embedding models underperform on legal terminology. Evaluation criteria without cloud API access.",
+      "bloom_current": 1,
+      "bloom_target": 4,
+      "is_bottleneck": false,
+      "prerequisite_indexes": [10],
+      "unlocks_indexes": [12],
+      "spaced_repetition": {
+        "next_review": null,
+        "interval_days": 1,
+        "consecutive_correct": 0
+      }
+    },
+    {
+      "index": 12,
+      "name": "Retrieval pipeline: similarity scoring and top-k selection",
+      "branch": "RAG Pipeline Construction",
+      "description": "Cosine similarity vs dot product vs BM25 for legal retrieval. How top-k selection interacts with context window budget. Metadata filtering as a retrieval constraint. What makes a retrieval result interpretable for a legal use case vs just relevant.",
+      "bloom_current": 1,
+      "bloom_target": 4,
+      "is_bottleneck": false,
+      "prerequisite_indexes": [11],
+      "unlocks_indexes": [13, 14, 23],
+      "spaced_repetition": {
+        "next_review": null,
+        "interval_days": 1,
+        "consecutive_correct": 0
+      }
+    },
+    {
+      "index": 13,
+      "name": "Reranking strategies for legal relevance",
+      "branch": "RAG Pipeline Construction",
+      "description": "Cross-encoder reranking vs bi-encoder retrieval. When reranking improves precision vs when it adds latency with no gain. Local reranking models that run on Apple Silicon. The cost of reranking at 800-page corpus scale.",
+      "bloom_current": 1,
+      "bloom_target": 4,
+      "is_bottleneck": false,
+      "prerequisite_indexes": [12],
+      "unlocks_indexes": [],
+      "spaced_repetition": {
+        "next_review": null,
+        "interval_days": 1,
+        "consecutive_correct": 0
+      }
+    },
+    {
+      "index": 14,
+      "name": "Long-context RAG performance and diagnosis at 1000+ pages",
+      "branch": "RAG Pipeline Construction",
+      "description": "What degrades when ingesting 600-800 pages: embedding index size, KV cache pressure, context window budget. Step-by-step diagnostic process. Specific tuning parameters and their expected trade-offs. The 45-second query latency failure case.",
+      "bloom_current": 1,
+      "bloom_target": 5,
+      "is_bottleneck": false,
+      "prerequisite_indexes": [3, 10, 12],
+      "unlocks_indexes": [],
+      "spaced_repetition": {
+        "next_review": null,
+        "interval_days": 1,
+        "consecutive_correct": 0
+      }
+    },
+    {
+      "index": 15,
+      "name": "Court filing structural conventions",
+      "branch": "Legal Document Ingestion",
+      "description": "How court orders, motions, and transcripts are structured. Header/caption blocks, numbered paragraphs, exhibit references, signature blocks, and citation formats. Why these conventions affect chunking quality and why a naive chunker loses structural meaning.",
+      "bloom_current": 1,
+      "bloom_target": 3,
+      "is_bottleneck": true,
+      "prerequisite_indexes": [],
+      "unlocks_indexes": [16, 18, 23],
+      "spaced_repetition": {
+        "next_review": null,
+        "interval_days": 1,
+        "consecutive_correct": 0
+      }
+    },
+    {
+      "index": 16,
+      "name": "PDF and DOCX parsing challenges for legal formats",
+      "branch": "Legal Document Ingestion",
+      "description": "Why legal PDFs are harder than typical documents: multi-column layouts, stamped page numbers, header/footer noise, embedded tables, redacted blocks. DOCX track-changes noise. Which parsing libraries handle these reliably vs silently drop content.",
+      "bloom_current": 1,
+      "bloom_target": 4,
+      "is_bottleneck": false,
+      "prerequisite_indexes": [15],
+      "unlocks_indexes": [17, 18],
+      "spaced_repetition": {
+        "next_review": null,
+        "interval_days": 1,
+        "consecutive_correct": 0
+      }
+    },
+    {
+      "index": 17,
+      "name": "OCR noise handling and scanned exhibit processing",
+      "branch": "Legal Document Ingestion",
+      "description": "OCR quality issues in scanned court exhibits: character substitutions, line breaks in wrong places, table structure loss. Pre-processing strategies. When OCR noise degrades embedding quality enough to miss a retrieval hit. Confidence thresholding for low-quality scans.",
+      "bloom_current": 1,
+      "bloom_target": 4,
+      "is_bottleneck": false,
+      "prerequisite_indexes": [16],
+      "unlocks_indexes": [],
+      "spaced_repetition": {
+        "next_review": null,
+        "interval_days": 1,
+        "consecutive_correct": 0
+      }
+    },
+    {
+      "index": 18,
+      "name": "Metadata extraction and cross-reference indexing",
+      "branch": "Legal Document Ingestion",
+      "description": "Extracting case number, jurisdiction, date, party names, and document type as chunk metadata. How metadata filtering enables scoped retrieval (all New Mexico orders only). Cross-reference detection: filing A cites order B — how to preserve this link at ingestion time.",
+      "bloom_current": 1,
+      "bloom_target": 4,
+      "is_bottleneck": false,
+      "prerequisite_indexes": [15, 16],
+      "unlocks_indexes": [],
+      "spaced_repetition": {
+        "next_review": null,
+        "interval_days": 1,
+        "consecutive_correct": 0
+      }
+    },
+    {
+      "index": 19,
+      "name": "Attorney-client privilege and work-product doctrine",
+      "branch": "Privilege \u0026 Compliance Architecture",
+      "description": "Functional definition of attorney-client privilege: communications between attorney and client for purpose of legal advice, made in confidence. Work-product doctrine: attorney's mental impressions, strategy, and preparation materials. Why these are non-negotiable constraints on system architecture, not just legal formalities. What constitutes waiver.",
+      "bloom_current": 1,
+      "bloom_target": 3,
+      "is_bottleneck": true,
+      "prerequisite_indexes": [],
+      "unlocks_indexes": [21, 22, 27],
+      "spaced_repetition": {
+        "next_review": null,
+        "interval_days": 1,
+        "consecutive_correct": 0
+      }
+    },
+    {
+      "index": 20,
+      "name": "Air-gap constraint — no network calls at any layer",
+      "branch": "Privilege \u0026 Compliance Architecture",
+      "description": "Air-gapped means no network calls at any layer: inference, telemetry, embedding API fallbacks, update checks, model downloads. The difference between 'offline inference' and 'air-gapped.' How to verify a stack is truly air-gapped vs just configured to not call the internet by default.",
+      "bloom_current": 1,
+      "bloom_target": 4,
+      "is_bottleneck": true,
+      "prerequisite_indexes": [],
+      "unlocks_indexes": [21, 27],
+      "spaced_repetition": {
+        "next_review": null,
+        "interval_days": 1,
+        "consecutive_correct": 0
+      }
+    },
+    {
+      "index": 21,
+      "name": "Privilege flagging architecture without secondary inference exposure",
+      "branch": "Privilege \u0026 Compliance Architecture",
+      "description": "How to classify potentially privileged chunks without a cloud classifier and without a secondary inference call that itself reads privileged content. Architecture options: pattern-based pre-filter, keyword heuristic, same-LLM classification pass. The waiver risk: does classifying content = reading it = disclosure? How to present flagged content to the attorney as support, not replacement, for professional judgment.",
+      "bloom_current": 1,
+      "bloom_target": 5,
+      "is_bottleneck": false,
+      "prerequisite_indexes": [19, 20],
+      "unlocks_indexes": [],
+      "spaced_repetition": {
+        "next_review": null,
+        "interval_days": 1,
+        "consecutive_correct": 0
+      }
+    },
+    {
+      "index": 22,
+      "name": "UPL risk scoping for AI-generated legal content",
+      "branch": "Privilege \u0026 Compliance Architecture",
+      "description": "Unauthorized Practice of Law: what an AI system can and cannot do without crossing the line. Summarizing arguments across jurisdictions as a UPL risk. How to scope a feature that stays on the right side (tool that assists professional judgment vs tool that replaces it). The language that distinguishes legal analysis from legal information.",
+      "bloom_current": 1,
+      "bloom_target": 4,
+      "is_bottleneck": false,
+      "prerequisite_indexes": [19],
+      "unlocks_indexes": [],
+      "spaced_repetition": {
+        "next_review": null,
+        "interval_days": 1,
+        "consecutive_correct": 0
+      }
+    },
+    {
+      "index": 23,
+      "name": "Contradiction detection pipeline design",
+      "branch": "Legal Reasoning Prompt Engineering",
+      "description": "End-to-end pipeline: new document uploaded → chunked and embedded → query constructed → cross-workspace retrieval → LLM comparison pass → structured output with flagged contradiction + source citations. What guardrails prevent false positives. The difference between a contradiction and a superseded order.",
+      "bloom_current": 1,
+      "bloom_target": 5,
+      "is_bottleneck": true,
+      "prerequisite_indexes": [10, 12, 15],
+      "unlocks_indexes": [24, 25, 26, 27],
+      "spaced_repetition": {
+        "next_review": null,
+        "interval_days": 1,
+        "consecutive_correct": 0
+      }
+    },
+    {
+      "index": 24,
+      "name": "Timeline extraction prompt design",
+      "branch": "Legal Reasoning Prompt Engineering",
+      "description": "System prompt structure for extracting a chronological timeline of events from multi-document legal corpora. Handling conflicting dates, undated exhibits, and implicit temporal references. Output schema that preserves source attribution for each event.",
+      "bloom_current": 1,
+      "bloom_target": 4,
+      "is_bottleneck": false,
+      "prerequisite_indexes": [23],
+      "unlocks_indexes": [],
+      "spaced_repetition": {
+        "next_review": null,
+        "interval_days": 1,
+        "consecutive_correct": 0
+      }
+    },
+    {
+      "index": 25,
+      "name": "Opposing counsel move simulation system prompt",
+      "branch": "Legal Reasoning Prompt Engineering",
+      "description": "Designing the opposing counsel simulator: inputs (case facts, prior filings, legal standards), output schema (predicted argument + cited basis + confidence), chain-of-thought scaffolding. How to prevent hallucinated case citations. What the attorney needs to see to use this in preparation.",
+      "bloom_current": 1,
+      "bloom_target": 5,
+      "is_bottleneck": false,
+      "prerequisite_indexes": [23],
+      "unlocks_indexes": [],
+      "spaced_repetition": {
+        "next_review": null,
+        "interval_days": 1,
+        "consecutive_correct": 0
+      }
+    },
+    {
+      "index": 26,
+      "name": "Output schema enforcement and hallucination prevention for legal citations",
+      "branch": "Legal Reasoning Prompt Engineering",
+      "description": "Structured output for legal reasoning tasks: JSON schema enforcement, grounding every claim to a retrieved chunk, citation format that preserves case name + jurisdiction + date. Why free-form LLM output is unacceptable for legal use. How to detect and reject hallucinated citations before they reach the attorney.",
+      "bloom_current": 1,
+      "bloom_target": 4,
+      "is_bottleneck": false,
+      "prerequisite_indexes": [23],
+      "unlocks_indexes": [],
+      "spaced_repetition": {
+        "next_review": null,
+        "interval_days": 1,
+        "consecutive_correct": 0
+      }
+    },
+    {
+      "index": 27,
+      "name": "Technical training session design for technically-literate non-engineers",
+      "branch": "Client Handoff \u0026 Documentation",
+      "description": "Designing a 2-hour live training session for an attorney with a CS background. What to demonstrate vs explain. How to handle questions about design choices without jargon. What the attorney needs to be able to do independently after the session: add documents, create workspaces, run queries, interpret RAG output.",
+      "bloom_current": 1,
+      "bloom_target": 5,
+      "is_bottleneck": false,
+      "prerequisite_indexes": [0, 5, 10, 19, 20, 23],
+      "unlocks_indexes": [28],
+      "spaced_repetition": {
+        "next_review": null,
+        "interval_days": 1,
+        "consecutive_correct": 0
+      }
+    },
+    {
+      "index": 28,
+      "name": "Hand-off documentation standards for air-gapped local deployments",
+      "branch": "Client Handoff \u0026 Documentation",
+      "description": "What documentation an air-gapped local deployment requires: system diagram, configuration reference (all tuned parameters + rationale), workspace inventory, ingestion runbook, troubleshooting guide. How to write documentation the attorney can use without calling you. What belongs in docs vs what requires a follow-up session.",
+      "bloom_current": 1,
+      "bloom_target": 4,
+      "is_bottleneck": false,
+      "prerequisite_indexes": [27],
+      "unlocks_indexes": [],
+      "spaced_repetition": {
+        "next_review": null,
+        "interval_days": 1,
+        "consecutive_correct": 0
+      }
+    }
+  ]
+}

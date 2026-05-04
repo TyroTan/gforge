@@ -1,0 +1,238 @@
+[
+  {
+    "question_id": "q_1",
+    "generation_id": "a476f108-54fe-4543-b331-6e400ec02c8a",
+    "concept_indexes": [
+      20
+    ],
+    "correctness": 1,
+    "explanation_score": 0,
+    "explanation_subscores": {
+      "mechanism_accuracy": 0,
+      "terminology_precision": 0,
+      "edge_case_awareness": 0,
+      "generalization_quality": 0
+    },
+    "brier_contribution": 0.25,
+    "calibration_flag": "underconfident",
+    "error_taxonomy": null,
+    "misconception_identified": null,
+    "time_signal": "unknown",
+    "bloom_level_demonstrated": 1,
+    "evaluator_notes": "Correct selection but self-reported as a guess. Learner identified AnythingLLM embedding as a possible telemetry vector, which is directionally reasonable, but admits no conceptual basis for the other distractors. No explanation provided.",
+    "feedback_for_learner": "You selected correctly, but to own this answer you should be able to articulate why the other options are implausible: GGUF weights are not streamed from a CDN at inference time, macOS Gatekeeper notarization is a one-time install check rather than a per-invocation network call, and SQLite remote backup would be an explicit configuration not a default. The core distinction to internalize is that 'offline inference' only means the model forward pass is local — every other subsystem (telemetry, update checks, embedding fallbacks) can still emit outbound traffic unless explicitly audited and disabled.",
+    "surprise_tagged": true
+  },
+  {
+    "question_id": "q_2",
+    "generation_id": "a476f108-54fe-4543-b331-6e400ec02c8a",
+    "concept_indexes": [
+      3
+    ],
+    "correctness": 0,
+    "explanation_score": 0.45,
+    "explanation_subscores": {
+      "mechanism_accuracy": 2,
+      "terminology_precision": 2,
+      "edge_case_awareness": 2,
+      "generalization_quality": 2
+    },
+    "brier_contribution": 0.25,
+    "calibration_flag": "overconfident",
+    "error_taxonomy": "reasoning_error",
+    "misconception_identified": "Attributed spike-and-recover latency pattern to GPU layer offload misconfiguration rather than KV cache eviction; did not distinguish between uniform baseline degradation and a progressive-then-reset signature.",
+    "time_signal": "unknown",
+    "bloom_level_demonstrated": 2,
+    "evaluator_notes": "Learner has genuine practical experience with local Ollama inference. Their observation that reducing context token limits reduces instability is actually evidence consistent with KV cache pressure — they have the right empirical signal but misattributed the mechanism. Selecting A (--gpu-layers CPU fallback) predicts uniformly elevated latency from query one, not the spike-after-five, recover pattern described. The learner's personal mitigation (closing applications, limiting context) aligns more with B than they realize.",
+    "feedback_for_learner": "Your personal experience is closer to the right answer than your selection: when you limit context tokens to reduce instability, you are effectively preventing KV cache saturation — that is the B mechanism, not A. The --gpu-layers CPU fallback (A) would make every single query slow from the start, not just the fifth. The spike-then-recover pattern is the diagnostic signature of KV cache eviction: cache fills over multiple exchanges, eviction forces expensive recomputation, then the cache drains and baseline resets. Your instinct to limit context was correct; the mechanism behind why it helps is KV cache capacity, not GPU layer assignment.",
+    "surprise_tagged": true
+  },
+  {
+    "question_id": "q_3",
+    "generation_id": "a476f108-54fe-4543-b331-6e400ec02c8a",
+    "concept_indexes": [
+      15
+    ],
+    "correctness": 1,
+    "explanation_score": 0.62,
+    "explanation_subscores": {
+      "mechanism_accuracy": 3,
+      "terminology_precision": 3,
+      "edge_case_awareness": 3,
+      "generalization_quality": 3
+    },
+    "brier_contribution": 0.25,
+    "calibration_flag": "underconfident",
+    "error_taxonomy": null,
+    "misconception_identified": null,
+    "time_signal": "unknown",
+    "bloom_level_demonstrated": 3,
+    "evaluator_notes": "Learner correctly identifies the metadata extraction path and articulates the hallucination risk of reckless concatenation. They show design-level thinking (distillation at capture, structured fields for retrieval filtering). However, they do not explicitly name both failure modes from the question — dilution of chunk semantics and loss of scoped filtering metadata — and the explanation conflates hallucination risk with semantic noise rather than cleanly separating the two consequences.",
+    "feedback_for_learner": "Your reasoning is on the right track: raw concatenation of caption fields into content chunks creates semantic noise and risks the LLM misinterpreting what those strings represent. To sharpen the answer, practice naming both failure modes explicitly: treating the caption as content dilutes the embedding with boilerplate (every chunk from a case now includes case-name noise that degrades cosine similarity for substantive queries), while discarding it entirely removes the filtering handle you need for scoped retrieval like 'all filings in case 2024-CV-0042 only.' Your distillation-at-capture intuition is the correct design direction."
+  },
+  {
+    "question_id": "q_4",
+    "generation_id": "a476f108-54fe-4543-b331-6e400ec02c8a",
+    "concept_indexes": [
+      19
+    ],
+    "correctness": 0,
+    "explanation_score": 0.15,
+    "explanation_subscores": {
+      "mechanism_accuracy": 1,
+      "terminology_precision": 1,
+      "edge_case_awareness": 1,
+      "generalization_quality": 0
+    },
+    "brier_contribution": 0.25,
+    "calibration_flag": "overconfident",
+    "error_taxonomy": "misconception",
+    "misconception_identified": "Conflated 'preventing data leakage' (a security framing) with 'waiving attorney-client privilege' (a legal disclosure framing). Selected the safe option A as the waiver risk, inverting the correct answer. Privilege waiver is triggered by voluntary third-party disclosure, not by the existence of an NDA or security controls.",
+    "time_signal": "unknown",
+    "bloom_level_demonstrated": 1,
+    "evaluator_notes": "Learner's reasoning — 'if the real issue we're trying to prevent is data leakage, then A is risky' — inverts the question. A (air-gapped local) is the architecturally safe option precisely because no third-party disclosure occurs. B is the waiver risk because uploading to any cloud service constitutes disclosure to a third party's infrastructure regardless of contractual protections. The developer tangent reveals the learner is thinking about convenience rather than privilege doctrine.",
+    "feedback_for_learner": "The confusion here is between data security (preventing leakage) and privilege law (preventing waiver). An air-gapped local setup (A) is safe under both framings — no data leaves your control, so no waiver occurs. The cloud upload (B) is the waiver risk not because of how well the vendor protects it, but because the act of transmitting privileged content to any third-party infrastructure is itself the disclosure event that privilege law evaluates. A contractual promise of non-retention does not undo the fact that the data traversed systems outside the attorney's control."
+  },
+  {
+    "question_id": "q_5",
+    "generation_id": "a476f108-54fe-4543-b331-6e400ec02c8a",
+    "concept_indexes": [
+      23
+    ],
+    "correctness": 0,
+    "explanation_score": 0,
+    "explanation_subscores": {
+      "mechanism_accuracy": 0,
+      "terminology_precision": 0,
+      "edge_case_awareness": 0,
+      "generalization_quality": 0
+    },
+    "brier_contribution": 0.25,
+    "calibration_flag": "overconfident",
+    "error_taxonomy": "recall_gap",
+    "misconception_identified": "Interpreted 'superseded order' as a constitutional challenge rather than a chronological replacement in the same case docket.",
+    "time_signal": "unknown",
+    "bloom_level_demonstrated": 1,
+    "evaluator_notes": "Learner correctly self-identified a prerequisite gap. Selected D, which posits a keyword-filter solution that the question explicitly asks about as a design decision. No workable reasoning present.",
+    "feedback_for_learner": "A superseded order is simply an earlier court ruling that a later ruling in the same case has replaced — for example, a temporary restraining order that is replaced by a permanent injunction. These two documents will say different things, and a naive semantic comparison pipeline will flag them as a contradiction even though they are not: one was intentionally replaced by the other. The pipeline must use filing date metadata and phrases like 'the prior order is vacated' to classify this as a temporal update rather than a live conflict, otherwise attorneys drown in false-positive alerts.",
+    "surprise_tagged": true
+  },
+  {
+    "question_id": "q_6",
+    "generation_id": "a476f108-54fe-4543-b331-6e400ec02c8a",
+    "concept_indexes": [
+      3
+    ],
+    "correctness": 0,
+    "explanation_score": 0.1,
+    "explanation_subscores": {
+      "mechanism_accuracy": 1,
+      "terminology_precision": 1,
+      "edge_case_awareness": 0,
+      "generalization_quality": 0
+    },
+    "brier_contribution": 0.25,
+    "calibration_flag": "overconfident",
+    "error_taxonomy": "misconception",
+    "misconception_identified": "Conflated KV cache eviction with context window overflow. The log message 'KV cache full, shifting context' is a precise indicator of eviction, not truncation — the learner's explanation does not engage with this distinction.",
+    "time_signal": "unknown",
+    "bloom_level_demonstrated": 2,
+    "evaluator_notes": "The learner's explanation is a practical heuristic (stay under 75% of declared context limit) that is useful operationally but does not address the diagnostic question. They selected A (context window overflow / silent truncation), which is the failure mode the question specifically contrasts with KV cache eviction. The log message itself names the mechanism.",
+    "feedback_for_learner": "Your 75% heuristic is sound practice, but the question is asking you to distinguish two different failure modes. A hard context window overflow rejects or silently truncates input — the model never sees the tokens that exceed num_ctx. KV cache eviction is different: inference continues, the conversation is not truncated at input, but the model's internal state no longer contains attention representations for early tokens because they were evicted to make room for newer ones. The Ollama log phrase 'KV cache full, shifting context' is the direct diagnostic signal for eviction, not overflow."
+  },
+  {
+    "question_id": "q_7",
+    "generation_id": "a476f108-54fe-4543-b331-6e400ec02c8a",
+    "concept_indexes": [
+      3,
+      4
+    ],
+    "correctness": 0,
+    "explanation_score": 0.42,
+    "explanation_subscores": {
+      "mechanism_accuracy": 2,
+      "terminology_precision": 2,
+      "edge_case_awareness": 2,
+      "generalization_quality": 3
+    },
+    "brier_contribution": 0.25,
+    "calibration_flag": "overconfident",
+    "error_taxonomy": "reasoning_error",
+    "misconception_identified": "Selected context window overflow (C) in a scenario where the memory pressure signature, single-turn vs multi-turn latency divergence, and early-context omission collectively point to KV cache eviction interacting with Unified Memory contention (B). Learner's mitigation reasoning is correct for KV cache but applied to the wrong diagnosis label.",
+    "time_signal": "unknown",
+    "bloom_level_demonstrated": 3,
+    "evaluator_notes": "Learner cross-referenced q_6 and proposed a valid mitigation strategy (summarize older context, preserve strong signals from earlier exchanges). This shows applied thinking at L3. The mitigation they describe is the correct response to KV cache pressure — which is option B's mechanism — but they selected C (context window overflow). The explanation demonstrates understanding of the right domain; the label mismatch is a classification error, not a comprehension gap.",
+    "feedback_for_learner": "Your mitigation — summarize old exchanges and preserve high-signal moments rather than keeping the full verbatim history — is exactly the right response to KV cache pressure. That means your reasoning was pointing at B the whole time. Context window overflow (C) would cause uniform degradation once the token count hits num_ctx, regardless of conversation depth; it would not produce the spike-on-long-conversation, fast-on-single-turn pattern described. In this scenario, check the Ollama log first: 'KV cache full, shifting context' entries confirm B and tell you where to focus the diagnostic."
+  },
+  {
+    "question_id": "q_8",
+    "generation_id": "a476f108-54fe-4543-b331-6e400ec02c8a",
+    "concept_indexes": [
+      0
+    ],
+    "correctness": 1,
+    "explanation_score": 0.2,
+    "explanation_subscores": {
+      "mechanism_accuracy": 1,
+      "terminology_precision": 1,
+      "edge_case_awareness": 1,
+      "generalization_quality": 1
+    },
+    "brier_contribution": 0.25,
+    "calibration_flag": "underconfident",
+    "error_taxonomy": null,
+    "misconception_identified": null,
+    "time_signal": "unknown",
+    "bloom_level_demonstrated": 1,
+    "evaluator_notes": "Correct selection. The explanation does not engage with GGUF, mmap, or OS paging — the learner says they do not know these concepts. They pivot to a related but distinct observation about context window advertised limits versus practical usable limits, which is tangential to the question's mechanism.",
+    "feedback_for_learner": "To own this answer, you should be able to explain what memory-mapping means: Ollama maps the GGUF file into virtual address space so the operating system pages in only the weight tensors that are actively needed during inference, rather than loading all 32GB into RAM at startup. This is why Ollama starts quickly even for large models. Your observation about context window capacity being lower in practice than advertised is a real phenomenon, but it is a separate issue — it relates to KV cache memory pressure under load, not the initial model loading mechanism."
+  },
+  {
+    "question_id": "q_9",
+    "generation_id": "a476f108-54fe-4543-b331-6e400ec02c8a",
+    "concept_indexes": [
+      1
+    ],
+    "correctness": 0,
+    "explanation_score": 0,
+    "explanation_subscores": {
+      "mechanism_accuracy": 0,
+      "terminology_precision": 0,
+      "edge_case_awareness": 0,
+      "generalization_quality": 0
+    },
+    "brier_contribution": 0.25,
+    "calibration_flag": "overconfident",
+    "error_taxonomy": "recall_gap",
+    "misconception_identified": "Selected C (concurrent request throttling), which describes a concurrency limit rather than a layer offload parameter.",
+    "time_signal": "unknown",
+    "bloom_level_demonstrated": 1,
+    "evaluator_notes": "Learner self-reported no knowledge of the prerequisite. The inquiry questions documentation freshness, which is a reasonable concern but not a substitute for the conceptual answer. No explanation provided.",
+    "feedback_for_learner": "The --gpu-layers N parameter tells Ollama how many transformer layers to dispatch to the Metal GPU for computation; all remaining layers run on CPU cores. The key insight for Apple Silicon is that because CPU and GPU share the same physical Unified Memory pool, there is no hard VRAM boundary the way there is on discrete GPU systems — raising N gives Metal more compute work but does not 'reserve' memory away from the CPU. This replaces the traditional VRAM vs system RAM mental model with a single shared pool under pressure from multiple consumers simultaneously.",
+    "surprise_tagged": true
+  },
+  {
+    "question_id": "q_10",
+    "generation_id": "a476f108-54fe-4543-b331-6e400ec02c8a",
+    "concept_indexes": [
+      5
+    ],
+    "correctness": 0,
+    "explanation_score": 0,
+    "explanation_subscores": {
+      "mechanism_accuracy": 0,
+      "terminology_precision": 0,
+      "edge_case_awareness": 0,
+      "generalization_quality": 0
+    },
+    "brier_contribution": 0.25,
+    "calibration_flag": "overconfident",
+    "error_taxonomy": "recall_gap",
+    "misconception_identified": "Selected A, which posits full compute isolation including separate Ollama processes per workspace — overstating AnythingLLM's isolation model.",
+    "time_signal": "unknown",
+    "bloom_level_demonstrated": 1,
+    "evaluator_notes": "Learner self-reported no knowledge. No explanation provided. Selected A, which describes a stronger isolation guarantee than AnythingLLM actually implements.",
+    "feedback_for_learner": "AnythingLLM's isolation is at the data layer, not the compute layer. Each workspace has its own vector store namespace — documents embedded into Workspace A cannot be retrieved by queries in Workspace B. But there is only one Ollama process and one loaded model shared across all workspaces; AnythingLLM does not spawn separate Ollama instances. This distinction matters for legal AI: data isolation prevents cross-client retrieval, but compute isolation (separate inference processes) is a stronger guarantee that AnythingLLM does not provide by default.",
+    "surprise_tagged": true
+  }
+]

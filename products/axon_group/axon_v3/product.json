@@ -1,0 +1,8 @@
+{
+  "id":            "axon_v3",
+  "display_name":  "Axon V3",
+  "group":         "axon_group",
+  "backend_port":  3459,
+  "frontend_port": 5177,
+  "cloned_from":   "ceo_for_tech"
+}

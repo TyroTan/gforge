@@ -1,0 +1,92 @@
+[
+  {
+    "question_id": "q_1",
+    "generation_id": "a476f108-54fe-4543-b331-6e400ec02c8a",
+    "selected_answer": "B",
+    "confidence": 3,
+    "explanation": "",
+    "time_seconds": 0,
+    "surprise_tag": true,
+    "learner_inquiry": "I honestly have zero knowledge about GGUF model, macOS Gatekeepr and anythingLLM. But maybe it's B, which one is doing the embedding for this job anyway, is it built-in to AnythingLLM? If so, it might be the culprit",
+    "learner_association": "But maybe it's B, which one is doing the embedding for this job anyway, is it built-in to AnythingLLM? If so, it might be the culprit"
+  },
+  {
+    "question_id": "q_2",
+    "generation_id": "a476f108-54fe-4543-b331-6e400ec02c8a",
+    "selected_answer": "A",
+    "confidence": 3,
+    "explanation": "",
+    "time_seconds": 0,
+    "surprise_tag": true,
+    "learner_inquiry": "I don't know the answer, but mostly the culprit is a bottleneck on hardware, maybe the CPU, RAM or GPU VRAM. So I think it's A, in my locally hosted model via Ollama experience with LLM inference, it's mostly the GPU + VRAM that causes slow inference, and inconsistently resolves a particular query. I know because if I limit the context token (way lower than what the model declared it can support), then I have less of issues. I also noticed if ollama is the only thing running, I have less of issues like this too (so i manually close the browser and other applications that has nothing to do with the querying to save unnecessary processing in the background)"
+  },
+  {
+    "question_id": "q_3",
+    "generation_id": "a476f108-54fe-4543-b331-6e400ec02c8a",
+    "selected_answer": "B",
+    "confidence": 3,
+    "explanation": "this block contains important information which when saved as metadata and structured properly can help the synthesis reason really well. I think the structuring can be enforced well if there is a distillation process during capturing or detection of this block or raw data, such that when embedded with extra fields later for filter during retrieval, the synthesis has more accuracy as to what each data actually it represents. Otherwise, during ingestion, it's not safe to just append these raw extracted texts and feed into the LLM call and expect a good answer/non-hallucinating, or correct truth grounding about what this important text, extracted strings really represent. If you recklessly concatenate this individual pieces, it might result into a valid phrase or sentence but different meaning than the actual \"court order\" caption block it is trying to represent",
+    "time_seconds": 0
+  },
+  {
+    "question_id": "q_4",
+    "generation_id": "a476f108-54fe-4543-b331-6e400ec02c8a",
+    "selected_answer": "A",
+    "confidence": 3,
+    "explanation": "I think it's A if the real issue we're trying to prevent is data leakage. There has to be an NDA or contract between the client and the attorney, if not a law they are trying to not break. I wonder what happens if I, as the hired developer by the attorney here, I'd enforce to use a cloud or internet based solution for now (if it's more convenient) assuming we're still in the business solution, or idea validation stage anyway yet.",
+    "time_seconds": 0
+  },
+  {
+    "question_id": "q_5",
+    "generation_id": "a476f108-54fe-4543-b331-6e400ec02c8a",
+    "selected_answer": "D",
+    "confidence": 3,
+    "explanation": "I have no answer",
+    "time_seconds": 0,
+    "surprise_tag": true,
+    "learner_inquiry": "This sounds more like a legal question, I don't have a strong grasp what a legal contradiction is, a genuine contradiction, and a sperseded order. What is the goal of this feature anyway? What I can guess though, is that the genuine contradiction is about 2 or more, contradicting normal statement. But a superseded order sounds more technical and specific to legal basis, maybe a contradiction to the actual constitution (in USA or in any country given the situation, assuming the LLM or RAG has access to it). Or maybe it's a tagging or verdict already done by someone who has legal authority"
+  },
+  {
+    "question_id": "q_6",
+    "generation_id": "a476f108-54fe-4543-b331-6e400ec02c8a",
+    "selected_answer": "A",
+    "confidence": 3,
+    "explanation": "It's generally a good idea to only target 75% max of the declared context window token limit, given an ollama hosted model",
+    "time_seconds": 0
+  },
+  {
+    "question_id": "q_7",
+    "generation_id": "a476f108-54fe-4543-b331-6e400ec02c8a",
+    "selected_answer": "C",
+    "confidence": 3,
+    "explanation": "similar case to question #6, and especially for this case, one should start truncating and summarizing conversation, but preserving the recent most at best, and the strong signals from the older ply by ply messages",
+    "time_seconds": 0
+  },
+  {
+    "question_id": "q_8",
+    "generation_id": "a476f108-54fe-4543-b331-6e400ec02c8a",
+    "selected_answer": "B",
+    "confidence": 3,
+    "explanation": "I don't have much knowledge about these details, what is GGUF and OS page weight? What I do know is high level information, Ollama will match the model you want to download with your machine capability, but mostly downgrade direction. I have experience a somewhat false advertising where it says the model can handle up to 8k context window token limit, but I can only do half of that. Maybe I didn't really understand the underlying ollama models behavior, or I don't know where to look or read, maybe there is a config file, or settings",
+    "time_seconds": 0
+  },
+  {
+    "question_id": "q_9",
+    "generation_id": "a476f108-54fe-4543-b331-6e400ec02c8a",
+    "selected_answer": "C",
+    "confidence": 3,
+    "explanation": "N/a",
+    "time_seconds": 0,
+    "surprise_tag": true,
+    "learner_inquiry": "I honestly have no idea, what are the chances this are no longer documented in ollama website, or not supported? Which ollama website or api documentation version or publish date are we talking about here?"
+  },
+  {
+    "question_id": "q_10",
+    "generation_id": "a476f108-54fe-4543-b331-6e400ec02c8a",
+    "selected_answer": "A",
+    "confidence": 3,
+    "explanation": "",
+    "time_seconds": 0,
+    "surprise_tag": true
+  }
+]
